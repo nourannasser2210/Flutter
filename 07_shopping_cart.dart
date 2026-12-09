@@ -1,0 +1,9 @@
+// Lecture 08 | PDF pages 24–28
+// Shop + Cart pages; add and delete items
+import 'dart:collection';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+class CartModel extends ChangeNotifier { final List<String> _items = []; UnmodifiableListView<String> get items => UnmodifiableListView(_items); int get count => _items.length; void add(String item) { _items.add(item); notifyListeners(); } void remove(String item) { _items.remove(item); notifyListeners(); } }
+void main() => runApp(ChangeNotifierProvider(create: (context) => CartModel(), child: const MaterialApp(home: ProductsPage())));
+class ProductsPage extends StatelessWidget { const ProductsPage({super.key}); static const products = ['Laptop', 'Phone', 'Headphones', 'Mouse', 'Keyboard']; @override Widget build(BuildContext context) { final count = context.select<CartModel, int>((c) => c.count); return Scaffold(appBar: AppBar(title: const Text('Shop'), actions: [Badge(label: Text('$count'), child: IconButton(icon: const Icon(Icons.shopping_cart), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CartPage()))))]), body: ListView.builder(itemCount: products.length, itemBuilder: (context, i) => ListTile(title: Text(products[i]), trailing: IconButton(icon: const Icon(Icons.add_shopping_cart), onPressed: () => context.read<CartModel>().add(products[i]))))); } }
+class CartPage extends StatelessWidget { const CartPage({super.key}); @override Widget build(BuildContext context) { final cart = context.watch<CartModel>(); return Scaffold(appBar: AppBar(title: Text('Cart (${cart.count})')), body: cart.items.isEmpty ? const Center(child: Text('Your cart is empty')) : ListView(children: [for (final item in cart.items) ListTile(title: Text(item), trailing: IconButton(icon: const Icon(Icons.delete), onPressed: () => context.read<CartModel>().remove(item)))])); } }
